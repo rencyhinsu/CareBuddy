@@ -1,0 +1,1 @@
+"""CareBuddy backend application package."""
