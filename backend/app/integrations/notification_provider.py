@@ -1,4 +1,4 @@
-"""OTP notification delivery via Email (default) or SMS."""
+"""Email and SMS notification delivery for CareBuddy."""
 
 import asyncio
 import logging
@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 class OtpNotificationProvider:
-    """Dispatches OTP codes over Email or SMS with a dev-mode console fallback."""
+    """Dispatches OTP and account activity emails/SMS with dev-mode console fallback."""
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
@@ -27,30 +27,85 @@ class OtpNotificationProvider:
         otp_code: str,
     ) -> None:
         if channel == "email":
-            await self._send_email(identifier, otp_code)
+            subject = "Your CareBuddy verification code"
+            body = (
+                f"Your CareBuddy verification code is: {otp_code}\n\n"
+                f"This code expires in {self.settings.OTP_EXPIRE_MINUTES} minutes. "
+                "If you did not request this, you can safely ignore this email."
+            )
+            await self._dispatch_email(identifier, subject, body, fail_if_unconfigured=True)
             return
         await self._send_sms(identifier, otp_code)
 
-    async def _send_email(self, recipient: str, otp_code: str) -> None:
+    async def send_welcome_email(self, recipient: str, full_name: str | None) -> str:
+        """Send welcome email after account creation. Returns 'sent' | 'dev_console' | 'failed'."""
+        greeting_name = full_name or "there"
+        subject = "Welcome to CareBuddy — Thank you for joining!"
+        body = (
+            f"Hello {greeting_name},\n\n"
+            "Thank you for creating your CareBuddy account!\n\n"
+            "Your personal Care Profile is ready. You can now manage health information, "
+            "medications, vitals, and family care records in one place.\n\n"
+            "Warm regards,\n"
+            "The CareBuddy Team"
+        )
+        return await self._send_account_email(recipient, subject, body)
+
+    async def send_login_email(self, recipient: str, full_name: str | None) -> str:
+        """Send sign-in confirmation email. Returns 'sent' | 'dev_console' | 'failed'."""
+        greeting_name = full_name or "there"
+        subject = "Thank you for visiting CareBuddy"
+        body = (
+            f"Hello {greeting_name},\n\n"
+            "Thank you for visiting CareBuddy! You have just signed in to your account.\n\n"
+            "If this was you, no further action is needed. If you did not sign in, "
+            "please reset your password right away.\n\n"
+            "Warm regards,\n"
+            "The CareBuddy Team"
+        )
+        return await self._send_account_email(recipient, subject, body)
+
+    async def send_password_reset_email(self, recipient: str, full_name: str | None) -> str:
+        """Send confirmation email after password reset."""
+        greeting_name = full_name or "there"
+        subject = "CareBuddy — Your password was updated"
+        body = (
+            f"Hello {greeting_name},\n\n"
+            "Your CareBuddy account password has been successfully updated.\n\n"
+            "Thank you for using CareBuddy!\n"
+            "The CareBuddy Team"
+        )
+        return await self._send_account_email(recipient, subject, body)
+
+    async def _send_account_email(self, recipient: str, subject: str, body: str) -> str:
+        try:
+            return await self._dispatch_email(recipient, subject, body, fail_if_unconfigured=False)
+        except Exception as exc:
+            logger.error("Failed to send account email to %s: %s", recipient, exc)
+            return "failed"
+
+    async def _dispatch_email(
+        self,
+        recipient: str,
+        subject: str,
+        body: str,
+        fail_if_unconfigured: bool = True,
+    ) -> str:
         if not self.settings.SMTP_HOST:
-            if self.settings.is_production:
+            if fail_if_unconfigured and self.settings.is_production:
                 raise AppException(
                     code="EMAIL_PROVIDER_UNCONFIGURED",
                     message="Email delivery is not configured.",
                     status_code=503,
                 )
-            logger.info("[DEV EMAIL OTP] recipient=%s code=%s", recipient, otp_code)
-            return
+            logger.info("[DEV EMAIL] to=%s subject=%r\n%s", recipient, subject, body)
+            return "dev_console"
 
         msg = EmailMessage()
-        msg["Subject"] = "Your CareBuddy verification code"
+        msg["Subject"] = subject
         msg["From"] = self.settings.SMTP_FROM_EMAIL
         msg["To"] = recipient
-        msg.set_content(
-            f"Your CareBuddy verification code is: {otp_code}\n\n"
-            f"This code expires in {self.settings.OTP_EXPIRE_MINUTES} minutes. "
-            "If you did not request this, you can safely ignore this email."
-        )
+        msg.set_content(body)
 
         def _smtp_send() -> None:
             with smtplib.SMTP(self.settings.SMTP_HOST, self.settings.SMTP_PORT, timeout=10) as smtp:
@@ -60,6 +115,7 @@ class OtpNotificationProvider:
                 smtp.send_message(msg)
 
         await asyncio.to_thread(_smtp_send)
+        return "sent"
 
     async def _send_sms(self, phone: str, otp_code: str) -> None:
         if not self.settings.SMS_WEBHOOK_URL:

@@ -8,9 +8,15 @@ from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.schemas.auth import (
     AuthTokenResponse,
+    CheckEmailPayload,
+    CheckEmailResponse,
+    ForgotPasswordPayload,
+    ForgotPasswordResponse,
+    LoginPayload,
     OtpRequestPayload,
     OtpRequestResponse,
     OtpVerifyPayload,
+    RegisterPayload,
 )
 from app.schemas.common import ApiResponse
 from app.services.auth_service import AuthService
@@ -35,6 +41,80 @@ def _clear_refresh_cookie(response: Response, settings: Settings) -> None:
         key=settings.REFRESH_COOKIE_NAME,
         path=f"{settings.API_V1_PREFIX}/auth",
     )
+
+
+@router.post("/check-email", response_model=ApiResponse[CheckEmailResponse])
+@limiter.limit("15/minute")
+async def check_email(
+    request: Request,
+    payload: CheckEmailPayload,
+    db: AsyncSession = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> ApiResponse[CheckEmailResponse]:
+    """Verify email syntax and domain MX deliverability."""
+    service = AuthService(db, settings)
+    result = await service.check_email(payload.email)
+    return ApiResponse(data=result)
+
+
+@router.post("/register", response_model=ApiResponse[AuthTokenResponse])
+@limiter.limit("5/minute")
+async def register(
+    request: Request,
+    response: Response,
+    payload: RegisterPayload,
+    db: AsyncSession = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> ApiResponse[AuthTokenResponse]:
+    """Create a CareBuddy account after verifying email existence and send welcome email."""
+    service = AuthService(db, settings)
+    auth_payload, raw_refresh = await service.register_with_password(
+        full_name=payload.full_name,
+        raw_email=payload.email,
+        raw_phone=payload.phone,
+        password=payload.password,
+        user_agent=request.headers.get("User-Agent"),
+    )
+    _set_refresh_cookie(response, raw_refresh, settings)
+    return ApiResponse(data=auth_payload)
+
+
+@router.post("/login", response_model=ApiResponse[AuthTokenResponse])
+@limiter.limit("10/minute")
+async def login(
+    request: Request,
+    response: Response,
+    payload: LoginPayload,
+    db: AsyncSession = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> ApiResponse[AuthTokenResponse]:
+    """Authenticate with email/phone and password and send sign-in notification email."""
+    service = AuthService(db, settings)
+    auth_payload, raw_refresh = await service.login_with_password(
+        raw_identifier=payload.identifier,
+        password=payload.password,
+        user_agent=request.headers.get("User-Agent"),
+    )
+    _set_refresh_cookie(response, raw_refresh, settings)
+    return ApiResponse(data=auth_payload)
+
+
+@router.post("/forgot-password", response_model=ApiResponse[ForgotPasswordResponse])
+@limiter.limit("5/minute")
+async def forgot_password(
+    request: Request,
+    payload: ForgotPasswordPayload,
+    db: AsyncSession = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> ApiResponse[ForgotPasswordResponse]:
+    """Reset account password after verifying registered email ID and phone number."""
+    service = AuthService(db, settings)
+    result = await service.reset_password(
+        raw_email=payload.email,
+        raw_phone=payload.phone,
+        new_password=payload.new_password,
+    )
+    return ApiResponse(data=result)
 
 
 @router.post("/otp/request", response_model=ApiResponse[OtpRequestResponse])

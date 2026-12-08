@@ -48,12 +48,12 @@ function buildSessionPayload(record) {
   const profiles = record.profiles?.length
     ? record.profiles
     : [
-        {
-          id: `profile_${record.id}`,
-          full_name: record.full_name,
-          relationship_label: 'Self',
-        },
-      ];
+      {
+        id: `profile_${record.id}`,
+        full_name: record.full_name,
+        relationship_label: 'Self',
+      },
+    ];
   return { user, profiles };
 }
 
@@ -68,7 +68,7 @@ export async function registerLocalUser({ fullName, email, phone, password }) {
   if (!cleanEmail || !cleanEmail.includes('@')) {
     throw new Error('Please enter a valid email address.');
   }
-  if (!cleanPhone || cleanPhone.length < 7) {
+  if (!cleanPhone || cleanPhone.length < 10) {
     throw new Error('Please enter a valid phone number.');
   }
   if (!password || password.length < 6) {
@@ -151,4 +151,39 @@ export function getActiveLocalSession() {
 
 export function logoutLocalUser() {
   window.localStorage.removeItem(SESSION_STORAGE_KEY);
+}
+
+export async function resetLocalPassword({ email, phone, newPassword }) {
+  const cleanEmail = normalizeEmail(email);
+  const cleanPhone = normalizePhone(phone);
+
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    throw new Error('Please enter your registered email address.');
+  }
+  if (!cleanPhone || cleanPhone.length < 7) {
+    throw new Error('Please enter your registered phone number.');
+  }
+  if (!newPassword || newPassword.length < 6) {
+    throw new Error('New password must be at least 6 characters.');
+  }
+
+  const users = readStoredUsers();
+  const userIndex = users.findIndex(
+    (u) => normalizeEmail(u.email) === cleanEmail && normalizePhone(u.phone) === cleanPhone,
+  );
+
+  if (userIndex === -1) {
+    throw new Error('No account found matching both this email ID and phone number.');
+  }
+
+  const nextPasswordHash = await hashPassword(newPassword);
+  const updatedUsers = [...users];
+  updatedUsers[userIndex] = {
+    ...updatedUsers[userIndex],
+    password_hash: nextPasswordHash,
+    updated_at: new Date().toISOString(),
+  };
+
+  writeStoredUsers(updatedUsers);
+  return { email: updatedUsers[userIndex].email };
 }

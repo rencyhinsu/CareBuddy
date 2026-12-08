@@ -1,17 +1,20 @@
 """Application configuration loaded from environment variables."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
     """Typed runtime settings for CareBuddy API."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=str(BACKEND_DIR / ".env"),
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
@@ -51,6 +54,10 @@ class Settings(BaseSettings):
 
     SMS_WEBHOOK_URL: str = ""
     SMS_API_KEY: str = ""
+
+    EMAIL_CHECK_DELIVERABILITY: bool = True
+    EMAIL_VERIFY_API_URL: str = ""
+    EMAIL_VERIFY_API_KEY: str = ""
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod

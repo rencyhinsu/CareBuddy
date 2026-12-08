@@ -47,10 +47,57 @@ class UserSummary(BaseModel):
 
 
 class AuthTokenResponse(BaseModel):
-    """Session payload returned after successful OTP verification or refresh."""
+    """Session payload returned after successful authentication or refresh."""
 
     access_token: str
     token_type: str = "bearer"
     expires_in_seconds: int
     user: UserSummary
     is_new_user: bool = False
+    email_notification_status: str | None = None
+
+
+class CheckEmailPayload(BaseModel):
+    """Verify whether an email address is syntactically valid and deliverable."""
+
+    email: str = Field(..., min_length=3, max_length=320)
+
+
+class CheckEmailResponse(BaseModel):
+    """Result of checking email existence and deliverability."""
+
+    email: str
+    exists: bool
+    already_registered: bool
+    mx_checked: bool
+
+
+class RegisterPayload(BaseModel):
+    """Create a new CareBuddy account with verified email, phone, and password."""
+
+    full_name: str = Field(..., min_length=1, max_length=120)
+    email: str = Field(..., min_length=3, max_length=320)
+    phone: str = Field(..., min_length=7, max_length=32)
+    password: str = Field(..., min_length=6, max_length=128)
+
+
+class LoginPayload(BaseModel):
+    """Log in using email ID or phone number and password."""
+
+    identifier: str = Field(..., min_length=3, max_length=320)
+    password: str = Field(..., min_length=6, max_length=128)
+
+
+class ForgotPasswordPayload(BaseModel):
+    """Reset account password by verifying registered email and phone number."""
+
+    email: str = Field(..., min_length=3, max_length=320)
+    phone: str = Field(..., min_length=7, max_length=32)
+    new_password: str = Field(..., min_length=6, max_length=128)
+
+
+class ForgotPasswordResponse(BaseModel):
+    """Confirmation returned after password reset."""
+
+    email: str
+    email_notification_status: str

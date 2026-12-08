@@ -3,7 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import { AppShell } from '../components/layout/AppShell';
-import { getActiveLocalSession } from '../features/auth/api/localAuth';
+import { fetchMe, refreshAuthSession } from '../features/auth/api/authApi';
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
 import { queryClient } from '../lib/queryClient';
 import { LoginPage } from '../pages/LoginPage';
@@ -15,17 +15,30 @@ function SessionBootstrap({ children }) {
   const { setSession, setProfiles, setBootstrapping, clearSession } = useAuthStore();
 
   useEffect(() => {
-    const session = getActiveLocalSession();
-    if (session) {
-      setSession({
-        accessToken: 'local-session',
-        user: session.user,
-      });
-      setProfiles(session.profiles || []);
-    } else {
-      clearSession();
+    let active = true;
+
+    async function bootstrap() {
+      try {
+        const authData = await refreshAuthSession();
+        if (!active) return;
+        setSession({
+          accessToken: authData.access_token,
+          user: authData.user,
+        });
+        const meData = await fetchMe();
+        if (!active) return;
+        setProfiles(meData.profiles || []);
+      } catch {
+        if (active) clearSession();
+      } finally {
+        if (active) setBootstrapping(false);
+      }
     }
-    setBootstrapping(false);
+
+    bootstrap();
+    return () => {
+      active = false;
+    };
   }, [setSession, setProfiles, setBootstrapping, clearSession]);
 
   return children;

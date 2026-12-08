@@ -24,6 +24,7 @@ def test_settings() -> Settings:
         DATABASE_URL="sqlite+aiosqlite:///:memory:",
         OTP_RESEND_COOLDOWN_SECONDS=60,
         OTP_MAX_ATTEMPTS=3,
+        EMAIL_CHECK_DELIVERABILITY=False,
     )
 
 
@@ -52,10 +53,29 @@ def captured_otps(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, str]]:
 
 
 @pytest.fixture
+def captured_emails(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, str]]:
+    sent: list[dict[str, str]] = []
+
+    async def fake_dispatch(
+        self,
+        recipient: str,
+        subject: str,
+        body: str,
+        fail_if_unconfigured: bool = True,
+    ) -> str:
+        sent.append({"recipient": recipient, "subject": subject, "body": body})
+        return "sent"
+
+    monkeypatch.setattr(OtpNotificationProvider, "_dispatch_email", fake_dispatch)
+    return sent
+
+
+@pytest.fixture
 async def client(
     db_session: AsyncSession,
     test_settings: Settings,
     captured_otps: list[dict[str, str]],
+    captured_emails: list[dict[str, str]],
 ) -> AsyncGenerator[AsyncClient, None]:
     limiter.reset()
     app = create_app(test_settings)

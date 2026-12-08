@@ -54,6 +54,10 @@ apiClient.interceptors.response.use(
 
     const isAuthEndpoint =
       url.includes('/auth/refresh') ||
+      url.includes('/auth/login') ||
+      url.includes('/auth/register') ||
+      url.includes('/auth/forgot-password') ||
+      url.includes('/auth/check-email') ||
       url.includes('/auth/otp/request') ||
       url.includes('/auth/otp/verify');
 

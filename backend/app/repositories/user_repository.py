@@ -2,7 +2,7 @@
 
 import uuid
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.family import CareProfile, Family, FamilyMember
@@ -25,18 +25,39 @@ class UserRepository:
         result = await self.db.execute(select(User).where(column == identifier))
         return result.scalar_one_or_none()
 
+    async def get_by_email_or_phone(
+        self,
+        email: str | None = None,
+        phone: str | None = None,
+    ) -> User | None:
+        filters = []
+        if email:
+            filters.append(User.email == email)
+        if phone:
+            filters.append(User.phone == phone)
+        if not filters:
+            return None
+        result = await self.db.execute(select(User).where(or_(*filters)).limit(1))
+        return result.scalar_one_or_none()
+
     async def create_user_with_default_profile(
         self,
-        channel: str,
-        identifier: str,
+        channel: str = "email",
+        identifier: str | None = None,
         full_name: str | None = None,
+        email: str | None = None,
+        phone: str | None = None,
+        password_hash: str | None = None,
     ) -> User:
         """Create a new user along with their default family circle and Self care profile."""
         now = utcnow()
+        resolved_email = email or (identifier if channel == "email" else None)
+        resolved_phone = phone or (identifier if channel == "sms" else None)
         user = User(
-            email=identifier if channel == "email" else None,
-            phone=identifier if channel == "sms" else None,
+            email=resolved_email,
+            phone=resolved_phone,
             full_name=full_name,
+            password_hash=password_hash,
             last_login_at=now,
         )
         self.db.add(user)

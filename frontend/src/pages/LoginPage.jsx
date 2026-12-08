@@ -23,7 +23,7 @@ export function LoginPage() {
             Welcome to CareBuddy
           </h1>
           <p className="mt-1.5 text-sm text-slate-600">
-            Sign in to create your profile or log in to your family health dashboard.
+            Create your account or log in to your family health dashboard.
           </p>
         </div>
 

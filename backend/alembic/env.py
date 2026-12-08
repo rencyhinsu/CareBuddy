@@ -5,10 +5,11 @@ from logging.config import fileConfig
 
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import async_engine_from_config
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from alembic import context
 from app.core.config import get_settings
+from app.core.database import _prepare_database_url
 from app.models import Base
 
 config = context.config
@@ -20,7 +21,8 @@ target_metadata = Base.metadata
 
 
 def get_url() -> str:
-    return get_settings().DATABASE_URL
+    url, _ = _prepare_database_url(get_settings().DATABASE_URL)
+    return url
 
 
 def run_migrations_offline() -> None:
@@ -43,12 +45,11 @@ def do_run_migrations(connection: Connection) -> None:
 
 async def run_async_migrations() -> None:
     """Run migrations in 'online' mode using an async engine."""
-    section = config.get_section(config.config_ini_section, {})
-    section["sqlalchemy.url"] = get_url()
-    connectable = async_engine_from_config(
-        section,
-        prefix="sqlalchemy.",
+    db_url, connect_args = _prepare_database_url(get_settings().DATABASE_URL)
+    connectable = create_async_engine(
+        db_url,
         poolclass=pool.NullPool,
+        connect_args=connect_args,
     )
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)

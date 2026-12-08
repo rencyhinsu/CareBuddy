@@ -9,6 +9,7 @@ from app.core.exceptions import AppException
 
 _PHONE_CLEAN_RE = re.compile(r"[\s\-().]+")
 _E164_RE = re.compile(r"^\+[1-9]\d{7,14}$")
+_IN_10_DIGIT_RE = re.compile(r"^[6-9]\d{9}$")
 
 
 def normalize_identifier(channel: Literal["email", "sms"], raw_identifier: str) -> str:
@@ -26,10 +27,12 @@ def normalize_identifier(channel: Literal["email", "sms"], raw_identifier: str) 
             ) from exc
 
     normalized_phone = _PHONE_CLEAN_RE.sub("", cleaned)
+    if _IN_10_DIGIT_RE.match(normalized_phone):
+        normalized_phone = f"+91{normalized_phone}"
     if not _E164_RE.match(normalized_phone):
         raise AppException(
             code="INVALID_PHONE",
-            message="Please enter a valid phone number with country code (e.g., +14155552671).",
+            message="Please enter a valid phone number with country code (e.g., +91 98765 43210).",
             status_code=422,
         )
     return normalized_phone

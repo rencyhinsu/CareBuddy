@@ -13,14 +13,23 @@ from app.core.security import (
     generate_otp_code,
     generate_refresh_token,
     hash_otp,
+    hash_password,
     hash_token,
     verify_otp_hash,
+    verify_password,
 )
+from app.integrations.email_verifier import verify_email_exists
 from app.integrations.notification_provider import OtpNotificationProvider
 from app.models.user import User
 from app.repositories.auth_repository import AuthRepository
 from app.repositories.user_repository import UserRepository
-from app.schemas.auth import AuthTokenResponse, OtpRequestResponse, UserSummary
+from app.schemas.auth import (
+    AuthTokenResponse,
+    CheckEmailResponse,
+    ForgotPasswordResponse,
+    OtpRequestResponse,
+    UserSummary,
+)
 from app.utils.time import ensure_utc, utcnow
 from app.utils.validators import mask_identifier, normalize_identifier
 
@@ -218,6 +227,130 @@ class AuthService:
         if session and session.revoked_at is None:
             session.revoked_at = utcnow()
             await self.db.commit()
+
+    async def check_email(self, raw_email: str) -> CheckEmailResponse:
+        normalized_email, meta = await verify_email_exists(raw_email, self.settings)
+        existing = await self.user_repo.get_by_identifier("email", normalized_email)
+        return CheckEmailResponse(
+            email=normalized_email,
+            exists=True,
+            already_registered=existing is not None,
+            mx_checked=meta["mx_checked"],
+        )
+
+    async def register_with_password(
+        self,
+        full_name: str,
+        raw_email: str,
+        raw_phone: str,
+        password: str,
+        user_agent: str | None = None,
+    ) -> tuple[AuthTokenResponse, str]:
+        clean_name = full_name.strip()
+        if not clean_name:
+            raise AppException(
+                code="INVALID_NAME",
+                message="Please enter your full name.",
+                status_code=422,
+            )
+
+        normalized_email, _ = await verify_email_exists(raw_email, self.settings)
+        normalized_phone = normalize_identifier("sms", raw_phone)
+
+        existing = await self.user_repo.get_by_email_or_phone(
+            email=normalized_email,
+            phone=normalized_phone,
+        )
+        if existing is not None:
+            raise AppException(
+                code="ACCOUNT_EXISTS",
+                message=(
+                    "An account with this email ID or phone number already exists. "
+                    "Please log in."
+                ),
+                status_code=409,
+            )
+
+        user = await self.user_repo.create_user_with_default_profile(
+            full_name=clean_name,
+            email=normalized_email,
+            phone=normalized_phone,
+            password_hash=hash_password(password),
+        )
+        auth_payload, raw_refresh = await self._issue_session(
+            user,
+            is_new_user=True,
+            user_agent=user_agent,
+        )
+        email_status = await self.notifier.send_welcome_email(normalized_email, clean_name)
+        auth_payload.email_notification_status = email_status
+        return auth_payload, raw_refresh
+
+    async def login_with_password(
+        self,
+        raw_identifier: str,
+        password: str,
+        user_agent: str | None = None,
+    ) -> tuple[AuthTokenResponse, str]:
+        cleaned = raw_identifier.strip()
+        channel: Literal["email", "sms"] = "email" if "@" in cleaned else "sms"
+        normalized_identifier = normalize_identifier(channel, cleaned)
+
+        user = await self.user_repo.get_by_identifier(channel, normalized_identifier)
+        if user is None or not verify_password(password, user.password_hash):
+            raise AppException(
+                code="INVALID_CREDENTIALS",
+                message="Invalid email/phone number or password.",
+                status_code=401,
+            )
+
+        if not user.is_active:
+            raise AppException(
+                code="USER_DISABLED",
+                message="This account has been deactivated.",
+                status_code=403,
+            )
+
+        user.last_login_at = utcnow()
+        auth_payload, raw_refresh = await self._issue_session(
+            user,
+            is_new_user=False,
+            user_agent=user_agent,
+        )
+        if user.email:
+            email_status = await self.notifier.send_login_email(user.email, user.full_name)
+            auth_payload.email_notification_status = email_status
+        return auth_payload, raw_refresh
+
+    async def reset_password(
+        self,
+        raw_email: str,
+        raw_phone: str,
+        new_password: str,
+    ) -> ForgotPasswordResponse:
+        normalized_email, _ = await verify_email_exists(raw_email, self.settings)
+        normalized_phone = normalize_identifier("sms", raw_phone)
+
+        user = await self.user_repo.get_by_identifier("email", normalized_email)
+        if user is None or user.phone != normalized_phone:
+            raise AppException(
+                code="ACCOUNT_NOT_FOUND",
+                message="No account found matching both this email ID and phone number.",
+                status_code=404,
+            )
+
+        user.password_hash = hash_password(new_password)
+        await self.auth_repo.revoke_all_user_sessions(user.id)
+        await self.db.commit()
+
+        email_status = await self.notifier.send_password_reset_email(
+            normalized_email,
+            user.full_name,
+        )
+        return ForgotPasswordResponse(
+            email=normalized_email,
+            email_notification_status=email_status,
+        )
 
     async def _issue_session(
         self,

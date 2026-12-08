@@ -11,7 +11,7 @@ import {
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '../../app/authStore';
-import { logoutLocalUser } from '../../features/auth/api/localAuth';
+import { logoutSession } from '../../features/auth/api/authApi';
 import { cn } from '../../utils/cn';
 
 const NAV_ITEMS = [
@@ -27,10 +27,13 @@ export function AppShell() {
   const navigate = useNavigate();
   const { user, profiles, activeProfileId, setActiveProfileId, clearSession } = useAuthStore();
 
-  function handleLogout() {
-    logoutLocalUser();
-    clearSession();
-    navigate('/login', { replace: true });
+  async function handleLogout() {
+    try {
+      await logoutSession();
+    } finally {
+      clearSession();
+      navigate('/login', { replace: true });
+    }
   }
 
   return (
