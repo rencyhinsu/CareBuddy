@@ -72,6 +72,7 @@ class CareProfile(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     gender: Mapped[str | None] = mapped_column(String(24), nullable=True)
     blood_group: Mapped[str | None] = mapped_column(String(12), nullable=True)
     relationship_label: Mapped[str] = mapped_column(String(40), default="Self", nullable=False)
+    avatar_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     allergies_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
     chronic_conditions: Mapped[str | None] = mapped_column(Text, nullable=True)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

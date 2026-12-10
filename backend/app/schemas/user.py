@@ -15,8 +15,10 @@ class CareProfileSummary(BaseModel):
     family_id: uuid.UUID
     full_name: str
     relationship_label: str
+    gender: str | None = None
     blood_group: str | None = None
     date_of_birth: date | None = None
+    avatar_url: str | None = None
 
     model_config = {"from_attributes": True}
 

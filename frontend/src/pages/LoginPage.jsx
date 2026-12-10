@@ -13,16 +13,16 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-teal-50/70 to-slate-50 px-4 py-10">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-teal-50/70 to-slate-50 px-4 py-10 dark:from-slate-950 dark:to-slate-900">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-600 text-white shadow-sm">
             <HeartPulse className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Welcome to CareBuddy
           </h1>
-          <p className="mt-1.5 text-sm text-slate-600">
+          <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
             Create your account or log in to your family health dashboard.
           </p>
         </div>

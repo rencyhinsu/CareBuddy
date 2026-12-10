@@ -3,6 +3,7 @@
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from slowapi.errors import RateLimitExceeded
@@ -63,7 +64,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             content=_error_payload(
                 "VALIDATION_ERROR",
                 "Request validation failed.",
-                exc.errors(),
+                jsonable_encoder(exc.errors()),
             ),
         )
 

@@ -35,6 +35,8 @@ async def get_current_user(
 
     try:
         payload = decode_access_token(credentials.credentials, settings)
+        if payload.get("type") != "access":
+            raise ValueError("Invalid token type")
         user_id = uuid.UUID(str(payload["sub"]))
     except (jwt.PyJWTError, ValueError, KeyError) as exc:
         raise AppException(

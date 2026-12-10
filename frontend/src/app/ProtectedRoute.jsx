@@ -7,8 +7,10 @@ export function ProtectedRoute() {
 
   if (isBootstrapping) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="text-sm font-medium text-slate-500">Loading CareBuddy...</div>
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
+        <div className="text-sm font-medium text-slate-500 dark:text-slate-400">
+          Loading CareBuddy...
+        </div>
       </div>
     );
   }

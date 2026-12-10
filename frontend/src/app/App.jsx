@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { HelpCircle, UserCircle } from 'lucide-react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import { AppShell } from '../components/layout/AppShell';
 import { fetchMe, refreshAuthSession } from '../features/auth/api/authApi';
-import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
+import { FamilyProfilePage } from '../features/family/pages/FamilyProfilePage';
+import { ALL_MODE_FEATURES } from '../features/navigation/featuresConfig';
 import { queryClient } from '../lib/queryClient';
 import { LoginPage } from '../pages/LoginPage';
 import { PlaceholderModulePage } from '../pages/PlaceholderModulePage';
@@ -44,6 +46,42 @@ function SessionBootstrap({ children }) {
   return children;
 }
 
+function MyProfilePlaceholderPage() {
+  const user = useAuthStore((state) => state.user);
+
+  return (
+    <PlaceholderModulePage
+      title="My Profile"
+      badge="Account"
+      icon={UserCircle}
+      description="Profile editing and account preferences are currently under development."
+    >
+      {user && (
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-slate-800/50">
+          <p className="text-slate-500 dark:text-slate-400">
+            Name:{' '}
+            <span className="font-medium text-slate-900 dark:text-white">
+              {user.full_name || '—'}
+            </span>
+          </p>
+          <p className="mt-1 text-slate-500 dark:text-slate-400">
+            Email:{' '}
+            <span className="font-medium text-slate-900 dark:text-white">
+              {user.email || '—'}
+            </span>
+          </p>
+          <p className="mt-1 text-slate-500 dark:text-slate-400">
+            Phone:{' '}
+            <span className="font-medium text-slate-900 dark:text-white">
+              {user.phone || '—'}
+            </span>
+          </p>
+        </div>
+      )}
+    </PlaceholderModulePage>
+  );
+}
+
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -53,60 +91,43 @@ export function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route element={<ProtectedRoute />}>
               <Route element={<AppShell />}>
-                <Route path="/" element={<DashboardPage />} />
-                <Route
-                  path="/medications"
-                  element={
-                    <PlaceholderModulePage
-                      title="Medication Schedules"
-                      phase="Phase 3"
-                      description="Manage prescriptions, daily dose times, and adherence logs for every family member."
+                {/* Default screen after login: AI Chatbot in Family Mode */}
+                <Route path="/" element={<Navigate to="/ai-chatbot" replace />} />
+
+                <Route path="/family-profile" element={<FamilyProfilePage />} />
+
+                {ALL_MODE_FEATURES.filter((item) => item.to !== '/family-profile').map(
+                  ({ to, label, icon, modeLabel, description }) => (
+                    <Route
+                      key={to}
+                      path={to}
+                      element={
+                        <PlaceholderModulePage
+                          title={label}
+                          badge={modeLabel}
+                          icon={icon}
+                          description={description}
+                        />
+                      }
                     />
-                  }
-                />
+                  ),
+                )}
+
+                <Route path="/my-profile" element={<MyProfilePlaceholderPage />} />
                 <Route
-                  path="/vitals"
+                  path="/help"
                   element={
                     <PlaceholderModulePage
-                      title="Vitals & Health Trends"
-                      phase="Phase 4"
-                      description="Track blood pressure, blood glucose, weight, heart rate, and SpO2 over time."
-                    />
-                  }
-                />
-                <Route
-                  path="/appointments"
-                  element={
-                    <PlaceholderModulePage
-                      title="Doctor Appointments"
-                      phase="Phase 5"
-                      description="Schedule visits, record clinical notes, and link follow-up prescriptions."
-                    />
-                  }
-                />
-                <Route
-                  path="/records"
-                  element={
-                    <PlaceholderModulePage
-                      title="Medical Records Vault"
-                      phase="Phase 5"
-                      description="Securely store and preview lab reports, prescriptions, and vaccination records."
-                    />
-                  }
-                />
-                <Route
-                  path="/family"
-                  element={
-                    <PlaceholderModulePage
-                      title="Family Care Circle"
-                      phase="Phase 2"
-                      description="Create dependent profiles, invite caregivers, and configure Emergency ICE cards."
+                      title="Help & Support"
+                      badge="Support"
+                      icon={HelpCircle}
+                      description="Guides, FAQs, and caregiver support resources will be available here soon."
                     />
                   }
                 />
               </Route>
             </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to="/ai-chatbot" replace />} />
           </Routes>
         </SessionBootstrap>
       </BrowserRouter>

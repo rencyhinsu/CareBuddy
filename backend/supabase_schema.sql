@@ -100,6 +100,7 @@ CREATE TABLE IF NOT EXISTS public.care_profiles (
     gender VARCHAR(24),
     blood_group VARCHAR(12),
     relationship_label VARCHAR(40) NOT NULL DEFAULT 'Self',
+    avatar_url TEXT,
     allergies_summary TEXT,
     chronic_conditions TEXT,
     deleted_at TIMESTAMPTZ,
@@ -149,5 +150,19 @@ CREATE TABLE IF NOT EXISTS public.alembic_version (
 );
 
 INSERT INTO public.alembic_version (version_num)
-VALUES ('0002_add_user_password_hash')
+VALUES ('0003_add_care_profile_avatar_url')
 ON CONFLICT (version_num) DO NOTHING;
+
+-- ----------------------------------------------------------------------------
+-- 9. Row-Level Security & Least-Privilege Data API Lockdown
+-- All access goes through FastAPI; deny direct Supabase anon/authenticated REST access.
+-- ----------------------------------------------------------------------------
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.otp_codes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.refresh_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.families ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.family_members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.care_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.alembic_version ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
