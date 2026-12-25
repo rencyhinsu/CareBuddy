@@ -7,6 +7,7 @@ import { AppShell } from '../components/layout/AppShell';
 import { fetchMe, refreshAuthSession } from '../features/auth/api/authApi';
 import { FamilyProfilePage } from '../features/family/pages/FamilyProfilePage';
 import { ALL_MODE_FEATURES } from '../features/navigation/featuresConfig';
+import { VaccinationPage } from '../features/vaccination/pages/VaccinationPage';
 import { queryClient } from '../lib/queryClient';
 import { LoginPage } from '../pages/LoginPage';
 import { PlaceholderModulePage } from '../pages/PlaceholderModulePage';
@@ -95,8 +96,11 @@ export function App() {
                 <Route path="/" element={<Navigate to="/ai-chatbot" replace />} />
 
                 <Route path="/family-profile" element={<FamilyProfilePage />} />
+                <Route path="/vaccination" element={<VaccinationPage />} />
 
-                {ALL_MODE_FEATURES.filter((item) => item.to !== '/family-profile').map(
+                {ALL_MODE_FEATURES.filter(
+                  (item) => item.to !== '/family-profile' && item.to !== '/vaccination',
+                ).map(
                   ({ to, label, icon, modeLabel, description }) => (
                     <Route
                       key={to}

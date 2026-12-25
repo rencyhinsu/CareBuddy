@@ -127,8 +127,8 @@ export function AppShell() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 pb-20 md:pb-0 md:flex dark:bg-slate-950 dark:text-slate-100">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col md:border-r md:border-slate-200 md:bg-white dark:md:border-slate-800 dark:md:bg-slate-900">
-        <div className="flex h-16 items-center gap-2.5 border-b border-slate-200 px-5 dark:border-slate-800">
+      <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r md:border-slate-200 md:bg-white dark:md:border-slate-800 dark:md:bg-slate-900">
+        <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-slate-200 px-5 dark:border-slate-800">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-white">
             <HeartPulse className="h-5 w-5" />
           </div>
@@ -140,7 +140,7 @@ export function AppShell() {
           </div>
         </div>
 
-        <div className="border-b border-slate-100 p-3 dark:border-slate-800">
+        <div className="shrink-0 border-b border-slate-100 p-3 dark:border-slate-800">
           <ModeToggle careMode={careMode} onSelectMode={handleModeSwitch} />
         </div>
 
@@ -164,7 +164,7 @@ export function AppShell() {
           ))}
         </nav>
 
-        <div className="border-t border-slate-200 p-3 dark:border-slate-800">
+        <div className="shrink-0 border-t border-slate-200 p-3 dark:border-slate-800">
           <button
             type="button"
             onClick={handleLogout}
