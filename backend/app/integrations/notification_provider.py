@@ -25,7 +25,7 @@ class OtpNotificationProvider:
         channel: Literal["email", "sms"],
         identifier: str,
         otp_code: str,
-    ) -> None:
+    ) -> str:
         if channel == "email":
             subject = "Your CareBuddy verification code"
             body = (
@@ -33,9 +33,8 @@ class OtpNotificationProvider:
                 f"This code expires in {self.settings.OTP_EXPIRE_MINUTES} minutes. "
                 "If you did not request this, you can safely ignore this email."
             )
-            await self._dispatch_email(identifier, subject, body, fail_if_unconfigured=True)
-            return
-        await self._send_sms(identifier, otp_code)
+            return await self._dispatch_email(identifier, subject, body, fail_if_unconfigured=True)
+        return await self._send_sms(identifier, otp_code)
 
     async def send_welcome_email(self, recipient: str, full_name: str | None) -> str:
         """Send welcome email after account creation. Returns 'sent' | 'dev_console' | 'failed'."""
@@ -64,6 +63,25 @@ class OtpNotificationProvider:
             "The CareBuddy Team"
         )
         return await self._send_account_email(recipient, subject, body)
+
+    async def send_password_reset_otp(
+        self,
+        recipient: str,
+        full_name: str | None,
+        otp_code: str,
+    ) -> str:
+        """Send 6-digit password reset OTP email."""
+        greeting_name = full_name or "there"
+        subject = "CareBuddy — Your password reset code"
+        body = (
+            f"Hello {greeting_name},\n\n"
+            f"Your CareBuddy password reset verification code is: {otp_code}\n\n"
+            f"This code expires in {self.settings.OTP_EXPIRE_MINUTES} minutes. "
+            "If you did not request a password reset, you can safely ignore this email.\n\n"
+            "Warm regards,\n"
+            "The CareBuddy Team"
+        )
+        return await self._dispatch_email(recipient, subject, body, fail_if_unconfigured=True)
 
     async def send_password_reset_email(self, recipient: str, full_name: str | None) -> str:
         """Send confirmation email after password reset."""
@@ -108,16 +126,48 @@ class OtpNotificationProvider:
         msg.set_content(body)
 
         def _smtp_send() -> None:
+            password = self.settings.SMTP_PASSWORD
+            if "gmail.com" in self.settings.SMTP_HOST.lower():
+                password = password.replace(" ", "")
             with smtplib.SMTP(self.settings.SMTP_HOST, self.settings.SMTP_PORT, timeout=10) as smtp:
                 smtp.starttls()
                 if self.settings.SMTP_USERNAME:
-                    smtp.login(self.settings.SMTP_USERNAME, self.settings.SMTP_PASSWORD)
+                    smtp.login(self.settings.SMTP_USERNAME, password)
                 smtp.send_message(msg)
 
-        await asyncio.to_thread(_smtp_send)
-        return "sent"
+        try:
+            await asyncio.to_thread(_smtp_send)
+            return "sent"
+        except smtplib.SMTPAuthenticationError as exc:
+            logger.warning("SMTP authentication failed: %s", exc)
+            if not fail_if_unconfigured:
+                return "failed"
+            raise AppException(
+                code="EMAIL_DELIVERY_FAILED",
+                message=(
+                    "Email server rejected SMTP credentials. Update SMTP_USERNAME and a valid "
+                    "Gmail App Password in backend/.env."
+                ),
+                status_code=502,
+            ) from exc
+        except (smtplib.SMTPException, OSError, TimeoutError) as exc:
+            logger.warning(
+                "SMTP email delivery failed (%s: %s). Verify SMTP settings in backend/.env.",
+                type(exc).__name__,
+                exc,
+            )
+            if not fail_if_unconfigured:
+                return "failed"
+            raise AppException(
+                code="EMAIL_DELIVERY_FAILED",
+                message=(
+                    "Unable to deliver email verification code via SMTP. Check SMTP settings "
+                    "(and Gmail App Password) in backend/.env."
+                ),
+                status_code=502,
+            ) from exc
 
-    async def _send_sms(self, phone: str, otp_code: str) -> None:
+    async def _send_sms(self, phone: str, otp_code: str) -> str:
         if not self.settings.SMS_WEBHOOK_URL:
             if self.settings.is_production:
                 raise AppException(
@@ -126,7 +176,7 @@ class OtpNotificationProvider:
                     status_code=503,
                 )
             logger.info("[DEV SMS OTP] recipient=%s code=%s", phone, otp_code)
-            return
+            return "dev_console"
 
         headers = {}
         if self.settings.SMS_API_KEY:
@@ -152,3 +202,4 @@ class OtpNotificationProvider:
                     message="Unable to deliver SMS verification code right now.",
                     status_code=502,
                 )
+        return "sent"

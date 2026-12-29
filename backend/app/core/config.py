@@ -59,6 +59,8 @@ class Settings(BaseSettings):
     EMAIL_VERIFY_API_URL: str = ""
     EMAIL_VERIFY_API_KEY: str = ""
 
+    GOOGLE_MAPS_API_KEY: str = ""
+
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def parse_cors_origins(cls, value: str | list[str]) -> list[str]:

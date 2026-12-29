@@ -45,8 +45,9 @@ async def db_session() -> AsyncGenerator[AsyncSession, None]:
 def captured_otps(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, str]]:
     sent: list[dict[str, str]] = []
 
-    async def fake_send_otp(channel: str, identifier: str, otp_code: str) -> None:
+    async def fake_send_otp(channel: str, identifier: str, otp_code: str) -> str:
         sent.append({"channel": channel, "identifier": identifier, "otp_code": otp_code})
+        return "sent"
 
     monkeypatch.setattr(OtpNotificationProvider, "send_otp", AsyncMock(side_effect=fake_send_otp))
     return sent

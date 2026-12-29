@@ -6,6 +6,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '../components/layout/AppShell';
 import { fetchMe, refreshAuthSession } from '../features/auth/api/authApi';
 import { FamilyProfilePage } from '../features/family/pages/FamilyProfilePage';
+import { NearbyHospitalsPage } from '../features/nearby/pages/NearbyHospitalsPage';
 import { ALL_MODE_FEATURES } from '../features/navigation/featuresConfig';
 import { VaccinationPage } from '../features/vaccination/pages/VaccinationPage';
 import { queryClient } from '../lib/queryClient';
@@ -97,9 +98,13 @@ export function App() {
 
                 <Route path="/family-profile" element={<FamilyProfilePage />} />
                 <Route path="/vaccination" element={<VaccinationPage />} />
+                <Route path="/nearby-hospitals" element={<NearbyHospitalsPage />} />
 
                 {ALL_MODE_FEATURES.filter(
-                  (item) => item.to !== '/family-profile' && item.to !== '/vaccination',
+                  (item) =>
+                    item.to !== '/family-profile' &&
+                    item.to !== '/vaccination' &&
+                    item.to !== '/nearby-hospitals',
                 ).map(
                   ({ to, label, icon, modeLabel, description }) => (
                     <Route

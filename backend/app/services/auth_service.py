@@ -80,9 +80,12 @@ class AuthService:
             expires_at=expires_at,
             purpose=purpose,
         )
-        await self.db.commit()
-
-        await self.notifier.send_otp(channel, identifier, otp_code)
+        try:
+            await self.notifier.send_otp(channel, identifier, otp_code)
+            await self.db.commit()
+        except Exception:
+            await self.db.rollback()
+            raise
 
         return OtpRequestResponse(
             channel=channel,

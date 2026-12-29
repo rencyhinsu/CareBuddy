@@ -10,6 +10,8 @@ from app.core.exceptions import AppException
 _PHONE_CLEAN_RE = re.compile(r"[\s\-().]+")
 _E164_RE = re.compile(r"^\+[1-9]\d{7,14}$")
 _IN_10_DIGIT_RE = re.compile(r"^[6-9]\d{9}$")
+_IN_0_PREFIX_RE = re.compile(r"^0([6-9]\d{9})$")
+_IN_91_PREFIX_RE = re.compile(r"^91([6-9]\d{9})$")
 
 
 def normalize_identifier(channel: Literal["email", "sms"], raw_identifier: str) -> str:
@@ -29,6 +31,10 @@ def normalize_identifier(channel: Literal["email", "sms"], raw_identifier: str) 
     normalized_phone = _PHONE_CLEAN_RE.sub("", cleaned)
     if _IN_10_DIGIT_RE.match(normalized_phone):
         normalized_phone = f"+91{normalized_phone}"
+    elif match := _IN_0_PREFIX_RE.match(normalized_phone):
+        normalized_phone = f"+91{match.group(1)}"
+    elif match := _IN_91_PREFIX_RE.match(normalized_phone):
+        normalized_phone = f"+91{match.group(1)}"
     if not _E164_RE.match(normalized_phone):
         raise AppException(
             code="INVALID_PHONE",

@@ -1,4 +1,4 @@
-"""API integration tests for health check and Email/SMS OTP authentication."""
+"""API integration tests for health check and authentication endpoints."""
 
 import pytest
 from email_validator import EmailNotValidError
@@ -149,7 +149,7 @@ async def test_register_login_forgot_password_and_welcome_emails(
         "/api/v1/auth/forgot-password",
         json={
             "email": "aarav@example.com",
-            "phone": "+919876543210",
+            "phone": "09876543210",
             "new_password": "NewPassword456",
         },
     )

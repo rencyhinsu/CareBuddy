@@ -1,5 +1,6 @@
 """Domain exceptions and standardized HTTP error handlers."""
 
+import logging
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
@@ -9,6 +10,8 @@ from fastapi.responses import JSONResponse
 from slowapi.errors import RateLimitExceeded
 
 from app.core.logging import request_id_ctx
+
+logger = logging.getLogger(__name__)
 
 
 class AppException(Exception):
@@ -76,5 +79,16 @@ def register_exception_handlers(app: FastAPI) -> None:
                 "RATE_LIMIT_EXCEEDED",
                 "Too many requests. Please wait a moment and try again.",
                 {"limit": str(exc.detail)},
+            ),
+        )
+
+    @app.exception_handler(Exception)
+    async def handle_unexpected_error(_: Request, exc: Exception) -> JSONResponse:
+        logger.exception("Unhandled server exception: %s", exc)
+        return JSONResponse(
+            status_code=500,
+            content=_error_payload(
+                "INTERNAL_SERVER_ERROR",
+                "An unexpected server error occurred. Please check the backend logs.",
             ),
         )

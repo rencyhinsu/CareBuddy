@@ -1,4 +1,4 @@
-"""Authentication and OTP schemas."""
+"""Authentication schemas."""
 
 import uuid
 from datetime import datetime
@@ -89,7 +89,7 @@ class LoginPayload(BaseModel):
 
 
 class ForgotPasswordPayload(BaseModel):
-    """Reset account password by verifying registered email and phone number."""
+    """Reset account password after verifying registered email and phone number."""
 
     email: str = Field(..., min_length=3, max_length=320)
     phone: str = Field(..., min_length=7, max_length=32)
