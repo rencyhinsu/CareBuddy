@@ -60,6 +60,8 @@ class Settings(BaseSettings):
     EMAIL_VERIFY_API_KEY: str = ""
 
     GOOGLE_MAPS_API_KEY: str = ""
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod

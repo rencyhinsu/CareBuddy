@@ -25,6 +25,7 @@ def test_settings() -> Settings:
         OTP_RESEND_COOLDOWN_SECONDS=60,
         OTP_MAX_ATTEMPTS=3,
         EMAIL_CHECK_DELIVERABILITY=False,
+        GEMINI_API_KEY="",
     )
 
 

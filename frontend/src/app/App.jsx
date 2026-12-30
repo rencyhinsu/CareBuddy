@@ -5,6 +5,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import { AppShell } from '../components/layout/AppShell';
 import { fetchMe, refreshAuthSession } from '../features/auth/api/authApi';
+import { AiChatbotPage } from '../features/chat/pages/AiChatbotPage';
 import { FamilyProfilePage } from '../features/family/pages/FamilyProfilePage';
 import { NearbyHospitalsPage } from '../features/nearby/pages/NearbyHospitalsPage';
 import { ALL_MODE_FEATURES } from '../features/navigation/featuresConfig';
@@ -96,12 +97,14 @@ export function App() {
                 {/* Default screen after login: AI Chatbot in Family Mode */}
                 <Route path="/" element={<Navigate to="/ai-chatbot" replace />} />
 
+                <Route path="/ai-chatbot" element={<AiChatbotPage />} />
                 <Route path="/family-profile" element={<FamilyProfilePage />} />
                 <Route path="/vaccination" element={<VaccinationPage />} />
                 <Route path="/nearby-hospitals" element={<NearbyHospitalsPage />} />
 
                 {ALL_MODE_FEATURES.filter(
                   (item) =>
+                    item.to !== '/ai-chatbot' &&
                     item.to !== '/family-profile' &&
                     item.to !== '/vaccination' &&
                     item.to !== '/nearby-hospitals',

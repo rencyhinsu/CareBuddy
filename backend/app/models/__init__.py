@@ -2,6 +2,7 @@
 
 from app.models.auth import OtpCode, RefreshSession
 from app.models.base import Base, TimestampMixin
+from app.models.chat import ChatMessage, ChatSession
 from app.models.family import CareProfile, Family, FamilyMember
 from app.models.user import User
 
@@ -14,4 +15,6 @@ __all__ = [
     "Family",
     "FamilyMember",
     "CareProfile",
+    "ChatSession",
+    "ChatMessage",
 ]
