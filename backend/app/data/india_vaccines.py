@@ -544,4 +544,538 @@ INDIA_VACCINES: list[VaccineEntry] = [
         ],
         "source_note": "MoHFW Co-WIN / NTAGI COVID-19 Guidelines",
     },
+    {
+        "id": "mmr",
+        "name": "MMR (Measles, Mumps & Rubella Vaccine)",
+        "short_name": "MMR",
+        "program": "MoHFW / IAP Recommended",
+        "diseases": ["Measles", "Mumps", "Rubella"],
+        "age_groups": [
+            "Infants (6 Weeks - 1 Year)",
+            "Toddlers & Children (1 - 6 Years)",
+            "Adults & Seniors (18+ / 60+)",
+        ],
+        "min_age_months": 9.0,
+        "recommended_age": "9 months, 15 months, and 4-6 years (plus adult catch-up)",
+        "doses_schedule": "2 to 3 subcutaneous doses per IAP pediatric schedule",
+        "summary": (
+            "Adds Mumps protection alongside Measles and Rubella, preventing painful "
+            "parotid gland swelling, viral meningitis, and congenital rubella syndrome."
+        ),
+        "advantages": [
+            "Broader 3-disease cover compared to Govt UIP's 2-disease MR vaccine.",
+            "Prevents painful mumps complications like orchitis or hearing loss.",
+            "Widely available across Indian pediatric clinics.",
+        ],
+        "disadvantages": [
+            "Not free in routine UIP (parents pay privately when adding Mumps cover).",
+            "Live vaccine—contraindicated during pregnancy and severe immunosuppression.",
+            "Occasional mild fever or rash 7-10 days after vaccination.",
+        ],
+        "source_note": "IAP ACVIP Immunization Schedule / CDSCO",
+    },
+    {
+        "id": "mmrv",
+        "name": "MMRV (Measles, Mumps, Rubella & Varicella Combo)",
+        "short_name": "MMRV",
+        "program": "IAP / CDSCO Approved",
+        "diseases": ["Measles", "Mumps", "Rubella", "Chickenpox (Varicella)"],
+        "age_groups": ["Toddlers & Children (1 - 6 Years)"],
+        "min_age_months": 15.0,
+        "recommended_age": "15 months and 4-6 years (for toddlers/children 12m - 12y)",
+        "doses_schedule": "2 subcutaneous doses (often given as 2nd-dose combo)",
+        "summary": (
+            "Single combination shot covering four childhood viral illnesses—Measles, "
+            "Mumps, Rubella, and Chickenpox—reducing total needle pricks."
+        ),
+        "advantages": [
+            "Combines MMR and Chickenpox into one injection.",
+            "Improves vaccine completion with fewer clinic needle visits.",
+            "Strong long-term immunity against four contagious rashes.",
+        ],
+        "disadvantages": [
+            "Higher private clinic cost than individual shots.",
+            "Slightly higher chance of fever when used as the very first 12-15m dose.",
+            "Live vaccine; avoid in pregnant or immunocompromised individuals.",
+        ],
+        "source_note": "CDSCO Approved / IAP ACVIP Pediatric Schedule",
+    },
+    {
+        "id": "hexavalent",
+        "name": "Hexavalent 6-in-1 Vaccine (DTaP-IPV-Hib-HepB)",
+        "short_name": "Hexavalent 6-in-1",
+        "program": "IAP / CDSCO Approved",
+        "diseases": [
+            "Diphtheria",
+            "Pertussis (Whooping Cough)",
+            "Tetanus",
+            "Poliomyelitis (Polio)",
+            "Hib Pneumonia & Meningitis",
+            "Hepatitis B",
+        ],
+        "age_groups": ["Infants (6 Weeks - 1 Year)", "Toddlers & Children (1 - 6 Years)"],
+        "min_age_months": 1.5,
+        "recommended_age": "6, 10, 14 weeks (plus optional 16-18 month booster)",
+        "doses_schedule": "3 primary IM doses (6, 10, 14 weeks) replacing Pentavalent + IPV",
+        "summary": (
+            "All-in-one infant vaccine combining acellular ('painless') DPT, inactivated "
+            "Polio (IPV), Hib, and Hepatitis B in a single syringe."
+        ),
+        "advantages": [
+            "Uses acellular pertussis (DTaP), causing fewer high-fever reactions.",
+            "Reduces multiple injections (Pentavalent + IPV) into one prick.",
+            "Includes injectable Polio (IPV) alongside Hepatitis B and Hib.",
+        ],
+        "disadvantages": [
+            "Paid private-sector vaccine (typically ₹2,500-₹3,500+ per dose).",
+            "Acellular pertussis immunity can wane faster than whole-cell DTwP.",
+            "Mild localized thigh tenderness for 24-48 hours.",
+        ],
+        "source_note": "IAP ACVIP Schedule / CDSCO Approved (Hexaxim / Infanrix Hexa)",
+    },
+    {
+        "id": "dtap-ipv",
+        "name": "DTaP / DTaP-IPV Painless Booster",
+        "short_name": "DTaP-IPV",
+        "program": "IAP / CDSCO Approved",
+        "diseases": [
+            "Diphtheria",
+            "Pertussis (Whooping Cough)",
+            "Tetanus",
+            "Poliomyelitis (Polio)",
+        ],
+        "age_groups": ["Toddlers & Children (1 - 6 Years)"],
+        "min_age_months": 16.0,
+        "recommended_age": "16-18 months (Booster 1) and 4-6 years (School-Entry Booster)",
+        "doses_schedule": "Single IM booster dose at each age milestone",
+        "summary": (
+            "Acellular ('painless') diphtheria, tetanus, pertussis, and polio booster "
+            "preferred in private clinics to minimize post-shot fever and soreness."
+        ),
+        "advantages": [
+            "Noticeably fewer fevers and painful leg swelling than whole-cell DPT.",
+            "Includes inactivated Polio booster in the same injection.",
+            "Well tolerated at toddler and school-entry ages.",
+        ],
+        "disadvantages": [
+            "Costs significantly more than free Govt DPT booster shots.",
+            "Mild redness or low fever may still occur in some children.",
+            "Must still follow scheduled booster timings for lasting immunity.",
+        ],
+        "source_note": "IAP ACVIP Schedule / CDSCO Approved (Tetraxim / Boostrix-IPV)",
+    },
+    {
+        "id": "ipv-standalone",
+        "name": "IPV Standalone (Inactivated Polio Vaccine)",
+        "short_name": "IPV",
+        "program": "MoHFW / IAP Approved",
+        "diseases": ["Poliomyelitis (Polio)"],
+        "age_groups": [
+            "Infants (6 Weeks - 1 Year)",
+            "Toddlers & Children (1 - 6 Years)",
+            "All Ages (As Needed)",
+        ],
+        "min_age_months": 1.5,
+        "recommended_age": "6, 10, 14 weeks & boosters; catch-up/travel doses at any age",
+        "doses_schedule": "Full 0.5 mL intramuscular/subcutaneous dose",
+        "summary": (
+            "Full-dose injectable killed poliovirus vaccine protecting against all "
+            "three poliovirus types (1, 2, and 3) without live-virus risk."
+        ),
+        "advantages": [
+            "Zero risk of vaccine-associated paralysis (killed virus).",
+            "Essential for immunocompromised patients and international travel certificates.",
+            "Covers poliovirus types 1, 2, and 3 reliably.",
+        ],
+        "disadvantages": [
+            "Injectable administration (needle prick) rather than oral drops.",
+            "Higher cost per dose in private clinics compared to free UIP fIPV/OPV.",
+            "Does not create strong gut immunity on its own without OPV.",
+        ],
+        "source_note": "MoHFW Polio Eradication & IAP Guidelines",
+    },
+    {
+        "id": "hib-standalone",
+        "name": "Hib Standalone Vaccine (Haemophilus influenzae Type b)",
+        "short_name": "Hib",
+        "program": "CDSCO / IAP Approved",
+        "diseases": ["Hib Pneumonia & Meningitis"],
+        "age_groups": [
+            "Infants (6 Weeks - 1 Year)",
+            "Toddlers & Children (1 - 6 Years)",
+            "Adults & Seniors (18+ / 60+)",
+        ],
+        "min_age_months": 1.5,
+        "recommended_age": "Catch-up for missed infant doses or high-risk children/adults",
+        "doses_schedule": "1 catch-up IM dose above 15 months (3 doses if starting <6m)",
+        "summary": (
+            "Standalone shot preventing invasive Haemophilus influenzae type b "
+            "infections such as bacterial meningitis, epiglottitis, and pneumonia."
+        ),
+        "advantages": [
+            "Allows targeted catch-up without repeating full Pentavalent doses.",
+            "Critical protection for people without a working spleen (asplenia/sickle cell).",
+            "Excellent safety record across infants and adults.",
+        ],
+        "disadvantages": [
+            "Mostly needed only if Pentavalent/Hexavalent was missed or for special risk.",
+            "Protects only against type b, not other respiratory bacteria.",
+            "Mild soreness or redness at the injection site.",
+        ],
+        "source_note": "IAP ACVIP Catch-up Guidelines / CDSCO",
+    },
+    {
+        "id": "tdap",
+        "name": "Tdap (Tetanus, Diphtheria & Acellular Pertussis)",
+        "short_name": "Tdap",
+        "program": "IAP / FOGSI Recommended",
+        "diseases": ["Tetanus", "Diphtheria", "Pertussis (Whooping Cough)"],
+        "age_groups": [
+            "Adolescents (9 - 18 Years)",
+            "Pregnant Women",
+            "Adults & Seniors (18+ / 60+)",
+        ],
+        "min_age_months": 120.0,
+        "recommended_age": (
+            "10-12 years, during every pregnancy (27-36 weeks), and adult 10-year catch-up"
+        ),
+        "doses_schedule": "Single IM booster dose (Upper arm)",
+        "summary": (
+            "Adolescent, pregnancy, and adult booster adding Pertussis (whooping cough) "
+            "protection to Tetanus and Diphtheria—passing vital antibodies to newborns."
+        ),
+        "advantages": [
+            "Pregnancy dose shields newborns from fatal whooping cough before 6-week shots.",
+            "Protects teens, parents, grandparents, and healthcare workers.",
+            "Safe, acellular formulation with minimal side effects.",
+        ],
+        "disadvantages": [
+            "Private vaccine cost (around ₹1,100-₹1,500; Govt UIP provides Td free).",
+            "Temporary arm pain or mild fatigue for 1-2 days.",
+            "Recommended once per pregnancy even if previously vaccinated.",
+        ],
+        "source_note": "IAP ACVIP / FOGSI Maternal Immunization Guidelines",
+    },
+    {
+        "id": "rubella-catchup",
+        "name": "Rubella Vaccine (Pre-Pregnancy / Adult Catch-up)",
+        "short_name": "Rubella",
+        "program": "MoHFW / FOGSI Recommended",
+        "diseases": ["Rubella"],
+        "age_groups": ["Adolescents (9 - 18 Years)", "Adults & Seniors (18+ / 60+)"],
+        "min_age_months": 144.0,
+        "recommended_age": (
+            "Adolescent girls and women planning pregnancy (at least 1 month before)"
+        ),
+        "doses_schedule": "Single subcutaneous dose (if unvaccinated or seronegative)",
+        "summary": (
+            "Prevents Rubella (German Measles) before pregnancy so mothers do not pass "
+            "Congenital Rubella Syndrome (deafness, blindness, heart defects) to babies."
+        ),
+        "advantages": [
+            "Prevents devastating birth defects caused by rubella infection in pregnancy.",
+            "Single dose provides long-term immunity.",
+            "Widely manufactured in India (affordable via MR/MMR or monovalent).",
+        ],
+        "disadvantages": [
+            "Must NOT be given during pregnancy; avoid conceiving for 4 weeks after dose.",
+            "Mild joint ache or brief low-grade fever in adult women.",
+            "Usually checked with a Rubella IgG blood test before conception.",
+        ],
+        "source_note": "MoHFW Rubella Elimination / FOGSI Pre-conception Guidelines",
+    },
+    {
+        "id": "meningococcal",
+        "name": "Meningococcal Conjugate Vaccine (MenACWY)",
+        "short_name": "MenACWY",
+        "program": "IAP / CDSCO Approved",
+        "diseases": ["Meningococcal Meningitis & Sepsis"],
+        "age_groups": [
+            "Infants (6 Weeks - 1 Year)",
+            "Toddlers & Children (1 - 6 Years)",
+            "Adolescents (9 - 18 Years)",
+            "Adults & Seniors (18+ / 60+)",
+        ],
+        "min_age_months": 9.0,
+        "recommended_age": "From 9 months+; teens, college students abroad, Hajj/Umrah travelers",
+        "doses_schedule": "1 IM dose (2+ years) or 2 doses 3 months apart (9-23 months)",
+        "summary": (
+            "Protects against dangerous Neisseria meningitidis bacteria (groups A, C, W, Y) "
+            "that cause rapid-onset brain meningitis and bloodstream infection."
+        ),
+        "advantages": [
+            "Mandatory for Hajj/Umrah travel and required by many overseas universities.",
+            "Essential for people with asplenia, sickle cell disease, or complement defects.",
+            "Protects against 4 major meningococcal serogroups in one shot.",
+        ],
+        "disadvantages": [
+            "Expensive private/travel vaccine (often ₹4,000-₹5,500 per dose).",
+            "Does not cover serogroup B.",
+            "Mild injection-site pain, headache, or tiredness for 1-2 days.",
+        ],
+        "source_note": "CDSCO Approved (Menactra / Menveo) / IAP High-Risk Schedule",
+    },
+    {
+        "id": "ppsv23",
+        "name": "PPSV23 (23-Valent Pneumococcal Polysaccharide Vaccine)",
+        "short_name": "PPSV23",
+        "program": "MoHFW / API Geriatric Recommended",
+        "diseases": ["Pneumococcal Pneumonia & Meningitis"],
+        "age_groups": ["Toddlers & Children (1 - 6 Years)", "Adults & Seniors (18+ / 60+)"],
+        "min_age_months": 24.0,
+        "recommended_age": (
+            "Seniors 65+ and ages 2-64 with diabetes, COPD, asthma, heart, or kidney disease"
+        ),
+        "doses_schedule": "Single IM/SC dose (typically 8 weeks to 1 year after PCV13/PCV14)",
+        "summary": (
+            "Adult and high-risk vaccine protecting against 23 strains of Streptococcus "
+            "pneumoniae that cause severe pneumonia and sepsis in older adults."
+        ),
+        "advantages": [
+            "Covers 23 pneumococcal serotypes—the widest serotype coverage for seniors.",
+            "Reduces pneumonia hospitalizations in diabetics, heart, and lung patients.",
+            "Single-dose schedule for most adults 65+.",
+        ],
+        "disadvantages": [
+            "Not effective in infants under 2 years (use PCV for babies).",
+            "Polysaccharide immunity fades after 5-10 years; high-risk patients need booster.",
+            "Temporary arm soreness or mild redness.",
+        ],
+        "source_note": "Association of Physicians of India (API) Adult Immunization Guidelines",
+    },
+    {
+        "id": "pcv20",
+        "name": "PCV20 / Higher-Valency Pneumococcal Conjugate",
+        "short_name": "PCV20",
+        "program": "CDSCO Approved",
+        "diseases": ["Pneumococcal Pneumonia & Meningitis"],
+        "age_groups": ["Adults & Seniors (18+ / 60+)", "Infants (6 Weeks - 1 Year)"],
+        "min_age_months": 1.5,
+        "recommended_age": (
+            "Adults 18+ with chronic illnesses, seniors 60+, or pediatric private use"
+        ),
+        "doses_schedule": "Single adult IM dose (no follow-up PPSV23 usually required)",
+        "summary": (
+            "Next-generation conjugate pneumococcal vaccine offering broader 20-strain "
+            "protection against severe bacterial pneumonia and bloodstream infections."
+        ),
+        "advantages": [
+            "Simplifies adult pneumonia vaccination into a single lifetime shot.",
+            "Stronger T-cell immune memory than older polysaccharide vaccines.",
+            "Covers 7 additional pneumococcal strains beyond PCV13.",
+        ],
+        "disadvantages": [
+            "Higher private-market price than PCV10/PCV14 or PPSV23.",
+            "Availability may vary across smaller towns.",
+            "Arm pain, fatigue, or mild muscle ache for 1-2 days.",
+        ],
+        "source_note": "CDSCO / Adult Pneumococcal Immunization Consensus",
+    },
+    {
+        "id": "shingles-rzv",
+        "name": "Shingles Vaccine (Herpes Zoster Recombinant — Shingrix)",
+        "short_name": "Shingles (RZV)",
+        "program": "CDSCO / API Approved",
+        "diseases": ["Shingles (Herpes Zoster)"],
+        "age_groups": ["Adults & Seniors (18+ / 60+)"],
+        "min_age_months": 600.0,
+        "recommended_age": "Adults 50 years and older (and immunocompromised adults 18+)",
+        "doses_schedule": "2 IM doses given 2 to 6 months apart",
+        "summary": (
+            "Non-live recombinant vaccine preventing painful Herpes Zoster (shingles) "
+            "skin rashes and debilitating long-term nerve pain (post-herpetic neuralgia)."
+        ),
+        "advantages": [
+            "Over 90% effective at preventing shingles even in adults aged 70+.",
+            "Safe for immunocompromised adults because it uses no live virus.",
+            "Significantly prevents chronic post-shingles nerve pain.",
+        ],
+        "disadvantages": [
+            "Expensive private vaccine (around ₹10,000+ per dose; 2 doses needed).",
+            "Commonly causes 1-3 days of sore arm, fever, shivering, or body aches.",
+            "Requires returning for the second dose at 2-6 months.",
+        ],
+        "source_note": "CDSCO Approved / API Adult Immunization Consensus",
+    },
+    {
+        "id": "rsv",
+        "name": "RSV Protection (Nirsevimab Infant Antibody / Adult RSV)",
+        "short_name": "RSV",
+        "program": "CDSCO Approved",
+        "diseases": ["RSV Lower Respiratory Infection (Bronchiolitis)"],
+        "age_groups": [
+            "Newborn (At Birth)",
+            "Infants (6 Weeks - 1 Year)",
+            "Adults & Seniors (18+ / 60+)",
+        ],
+        "min_age_months": 0.0,
+        "recommended_age": (
+            "Newborns/infants entering first RSV season (Beyfortus) & seniors 60+ (per doctor)"
+        ),
+        "doses_schedule": "Single-season IM injection for eligible infants or older adults",
+        "summary": (
+            "Protects vulnerable newborns, premature babies, and older adults against "
+            "Respiratory Syncytial Virus (RSV), a leading cause of infant bronchiolitis."
+        ),
+        "advantages": [
+            "Nirsevimab provides immediate passive protection for fragile infants.",
+            "Sharp reduction in infant ICU stays for severe wheezing/bronchiolitis.",
+            "Adult RSV options help protect high-risk seniors with COPD or heart disease.",
+        ],
+        "disadvantages": [
+            "Specialized high-cost biologics available mainly in tertiary private hospitals.",
+            "Infant monoclonal antibody lasts one RSV season (~5 months).",
+            "Mild injection-site tenderness or rash.",
+        ],
+        "source_note": "CDSCO Approved (Nirsevimab / Palivizumab) & SEC Adult Review",
+    },
+    {
+        "id": "hep-a-b-combo",
+        "name": "Hepatitis A + Hepatitis B Combination Vaccine",
+        "short_name": "Hep A+B",
+        "program": "CDSCO / API Approved",
+        "diseases": ["Hepatitis A", "Hepatitis B"],
+        "age_groups": ["Adolescents (9 - 18 Years)", "Adults & Seniors (18+ / 60+)"],
+        "min_age_months": 192.0,
+        "recommended_age": "Adults 18+ (and teens 16+) needing dual liver protection",
+        "doses_schedule": "3 IM doses at 0, 1, and 6 months (accelerated 0, 7, 21 days for travel)",
+        "summary": (
+            "Combined adult vaccine protecting simultaneously against food/water-borne "
+            "Hepatitis A and blood/body-fluid transmitted Hepatitis B."
+        ),
+        "advantages": [
+            "Dual liver protection in 3 shots instead of 5 separate injections.",
+            "Ideal for adults with chronic liver disease, travelers, and health staff.",
+            "Accelerated schedule available for urgent travel.",
+        ],
+        "disadvantages": [
+            "Three-visit schedule over 6 months (plus 12m booster if accelerated).",
+            "Only available in private clinics/hospitals.",
+            "Mild arm pain or temporary fatigue.",
+        ],
+        "source_note": "CDSCO Approved (Twinrix) / API Adult Guidelines",
+    },
+    {
+        "id": "cholera-ocv",
+        "name": "Oral Cholera Vaccine (OCV — Shanchol / Euvichol)",
+        "short_name": "Cholera (OCV)",
+        "program": "CDSCO / WHO Prequalified",
+        "diseases": ["Cholera"],
+        "age_groups": [
+            "Toddlers & Children (1 - 6 Years)",
+            "Adolescents (9 - 18 Years)",
+            "Adults & Seniors (18+ / 60+)",
+        ],
+        "min_age_months": 12.0,
+        "recommended_age": "1 year and above in flood-prone, outbreak, or high-risk travel zones",
+        "doses_schedule": "2 oral liquid doses given 14 days apart",
+        "summary": (
+            "Oral liquid vaccine protecting against severe watery diarrhoea caused by "
+            "Vibrio cholerae O1 and O139 during outbreaks and monsoon floods."
+        ),
+        "advantages": [
+            "Painless oral liquid dose—no injection required.",
+            "High short-to-medium-term protection (3-5 years) against severe cholera.",
+            "Manufactured in India and WHO-prequalified for rapid outbreak control.",
+        ],
+        "disadvantages": [
+            "Protection fades after ~3-5 years; revaccination needed if ongoing risk.",
+            "Does not prevent diarrhoea caused by other bacteria or viruses.",
+            "Occasional mild abdominal discomfort or nausea.",
+        ],
+        "source_note": "CDSCO / ICMR-NICED Cholera Control Guidance",
+    },
+    {
+        "id": "yellow-fever",
+        "name": "Yellow Fever Vaccine (17D Live Attenuated)",
+        "short_name": "Yellow Fever",
+        "program": "MoHFW Quarantine & Travel Centres",
+        "diseases": ["Yellow Fever"],
+        "age_groups": [
+            "Infants (6 Weeks - 1 Year)",
+            "Toddlers & Children (1 - 6 Years)",
+            "Adolescents (9 - 18 Years)",
+            "Adults & Seniors (18+ / 60+)",
+        ],
+        "min_age_months": 9.0,
+        "recommended_age": (
+            "9 months to 59 years traveling to/from Yellow Fever endemic Africa & South America"
+        ),
+        "doses_schedule": (
+            "Single dose at Govt-designated Yellow Fever Centres (>=10 days pre-travel)"
+        ),
+        "summary": (
+            "Live vaccine mandatory for international travel between India and Yellow "
+            "Fever endemic countries, accompanied by an official ICVP booklet."
+        ),
+        "advantages": [
+            "Single dose provides lifelong international protection & certificate validity.",
+            "Mandatory immigration compliance for Africa/South America travel.",
+            "Administered strictly with cold-chain verification at Govt Travel Centres.",
+        ],
+        "disadvantages": [
+            "Available ONLY at designated Govt of India Yellow Fever Vaccination Centres.",
+            "Live vaccine: caution above 60 years; contraindicated <6 months or severe allergy.",
+            "Must be taken at least 10 days before arrival/departure.",
+        ],
+        "source_note": "MoHFW International Health Regulations (IHR) / Port Health",
+    },
+    {
+        "id": "typhoid-vi-ps",
+        "name": "Vi-Polysaccharide Typhoid Vaccine (Vi-PS)",
+        "short_name": "Typhoid (Vi-PS)",
+        "program": "CDSCO Approved",
+        "diseases": ["Typhoid Fever"],
+        "age_groups": [
+            "Toddlers & Children (1 - 6 Years)",
+            "Adolescents (9 - 18 Years)",
+            "Adults & Seniors (18+ / 60+)",
+        ],
+        "min_age_months": 24.0,
+        "recommended_age": "Ages 2 years and above (every 3 years where TCV is unavailable)",
+        "doses_schedule": "Single 0.5 mL IM injection every 3 years",
+        "summary": (
+            "Traditional injectable typhoid polysaccharide shot protecting children "
+            "aged 2+ and adults against Salmonella Typhi where conjugate TCV isn't used."
+        ),
+        "advantages": [
+            "Lower-cost typhoid option widely stocked in pharmacies and clinics.",
+            "Single injection gives ~2-3 years of protection within 1-2 weeks.",
+            "Safe in adults and children aged 2 years and older.",
+        ],
+        "disadvantages": [
+            "Not effective under 2 years of age (Typhoid Conjugate TCV is superior).",
+            "Requires repeat boosters every 3 years because immunity wanes.",
+            "Does not cover Paratyphoid fever.",
+        ],
+        "source_note": "CDSCO Approved / IAP Typhoid Reference",
+    },
+    {
+        "id": "tt-emergency",
+        "name": "TT (Tetanus Toxoid — Wound & Emergency Reference)",
+        "short_name": "TT",
+        "program": "CDSCO Approved (Phased to Td)",
+        "diseases": ["Tetanus"],
+        "age_groups": ["All Ages (As Needed)"],
+        "min_age_months": 60.0,
+        "recommended_age": (
+            "Wound injury prophylaxis when Td booster is unavailable (MoHFW prefers Td)"
+        ),
+        "doses_schedule": "Single IM injection after dirty cuts/accidents if >5-10 yrs since dose",
+        "summary": (
+            "Emergency tetanus shot given after cuts, road injuries, or puncture wounds; "
+            "MoHFW recommends replacing routine TT with Td for dual diphtheria cover."
+        ),
+        "advantages": [
+            "Inexpensive and stocked in nearly every clinic and emergency room.",
+            "Quickly boosts tetanus antitoxin levels after contaminated injuries.",
+            "Well-established emergency safety profile.",
+        ],
+        "disadvantages": [
+            "Lacks Diphtheria protection—Govt UIP replaced TT with Td.",
+            "Severe contaminated wounds in unvaccinated patients also need Tetanus Ig.",
+            "Over-frequent TT shots within 5 years can cause extra arm swelling.",
+        ],
+        "source_note": "MoHFW Td Transition Circular / CDSCO",
+    },
 ]

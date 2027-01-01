@@ -23,11 +23,25 @@ class CareProfileSummary(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class CaretakerBadgeSummary(BaseModel):
+    """Compact summary shown on the user's dashboard when registered as Nurse/Caretaker."""
+
+    id: uuid.UUID
+    role: str
+    workplace_name: str
+    city: str
+    verification_status: str
+    is_available: bool
+
+    model_config = {"from_attributes": True}
+
+
 class UserMeResponse(BaseModel):
     """Current authenticated user along with accessible care profiles."""
 
     user: UserSummary
     profiles: list[CareProfileSummary]
+    caretaker_profile: CaretakerBadgeSummary | None = None
 
 
 class UpdateMePayload(BaseModel):

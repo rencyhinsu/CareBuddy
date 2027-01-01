@@ -27,6 +27,9 @@ class GeminiChatClient:
         *,
         system_prompt: str,
         turns: list[dict[str, str]],
+        max_output_tokens: int = 1400,
+        response_mime_type: str | None = None,
+        timeout_seconds: float = 30.0,
     ) -> tuple[str, str]:
         """Send multi-turn conversation to Gemini and return (reply_text, model_name)."""
         api_key = self.settings.GEMINI_API_KEY.strip()
@@ -55,13 +58,17 @@ class GeminiChatClient:
             for turn in turns
         ]
 
+        generation_config: dict[str, object] = {
+            "temperature": 0.35,
+            "maxOutputTokens": max_output_tokens,
+        }
+        if response_mime_type:
+            generation_config["responseMimeType"] = response_mime_type
+
         payload = {
             "system_instruction": {"parts": [{"text": system_prompt}]},
             "contents": contents,
-            "generationConfig": {
-                "temperature": 0.35,
-                "maxOutputTokens": 1400,
-            },
+            "generationConfig": generation_config,
         }
         headers = {
             "Content-Type": "application/json",
@@ -72,7 +79,7 @@ class GeminiChatClient:
         model_used = primary_model
         data: dict = {}
 
-        async with httpx.AsyncClient(timeout=30.0) as client:
+        async with httpx.AsyncClient(timeout=timeout_seconds) as client:
             for idx, model in enumerate(candidate_models):
                 model_used = model
                 url = (

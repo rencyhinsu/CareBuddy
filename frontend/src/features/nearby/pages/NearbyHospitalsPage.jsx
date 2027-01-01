@@ -8,12 +8,11 @@ import {
   Hospital,
   MapPin,
   RotateCcw,
-  Search,
-  X,
 } from 'lucide-react';
 
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
+import { ExpandableSearch } from '../../../components/ui/ExpandableSearch';
 import { getApiErrorMessage } from '../../../utils/errors';
 import { listNearbyPlaces } from '../api/placesApi';
 import { NearbyMap } from '../components/NearbyMap';
@@ -185,32 +184,19 @@ export function NearbyHospitalsPage() {
 
       {/* Search, Region Switcher & Filter Toolbar */}
       <Card className="space-y-4 p-4 sm:p-5">
-        <div className="grid gap-3 lg:grid-cols-[1fr_auto]">
-          {/* Search by Name */}
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              aria-label="Search hospitals and medical stores by name"
-              placeholder="Search hospital, medical store, or clinic by name..."
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              className="block w-full min-h-11 rounded-xl border border-slate-300 bg-white pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-            />
-            {searchInput && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchInput('');
-                  setDebouncedSearch('');
-                }}
-                aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Expandable Search by Name */}
+          <ExpandableSearch
+            value={searchInput}
+            onChange={setSearchInput}
+            onClear={() => {
+              setSearchInput('');
+              setDebouncedSearch('');
+            }}
+            placeholder="Search hospital, medical store, or clinic..."
+            ariaLabel="Search hospitals and medical stores by name"
+            expandedWidthClass="w-full sm:w-80"
+          />
 
           {/* Region Search + GPS Button */}
           <form onSubmit={handleRegionSubmit} className="flex flex-wrap items-center gap-2">

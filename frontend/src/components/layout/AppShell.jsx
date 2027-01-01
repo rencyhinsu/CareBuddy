@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
+  Briefcase,
   HeartPulse,
   HelpCircle,
   LogOut,
@@ -14,6 +16,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../app/authStore';
 import { useUiStore } from '../../app/uiStore';
 import { logoutSession } from '../../features/auth/api/authApi';
+import { getMyCaretakerDashboard } from '../../features/caretakers/api/caretakersApi';
 import { FAMILY_FEATURES, PERSONAL_FEATURES } from '../../features/navigation/featuresConfig';
 import { cn } from '../../utils/cn';
 
@@ -91,8 +94,15 @@ function ModeToggle({ careMode, onSelectMode, compact = false }) {
 export function AppShell() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, clearSession } = useAuthStore();
+  const { user, accessToken, clearSession } = useAuthStore();
   const { theme, careMode, toggleTheme, setCareMode } = useUiStore();
+
+  const { data: caretakerProfile } = useQuery({
+    queryKey: ['caretaker-me'],
+    queryFn: getMyCaretakerDashboard,
+    enabled: Boolean(accessToken),
+    staleTime: 60000,
+  });
 
   useEffect(() => {
     if (PERSONAL_FEATURES.some((item) => location.pathname === item.to)) {
@@ -192,6 +202,20 @@ export function AppShell() {
             <p className="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
               {careMode === 'family' ? 'Family Mode' : 'Personal Mode'}
             </p>
+            {caretakerProfile && (
+              <button
+                type="button"
+                onClick={() => navigate('/caretaker-connection')}
+                className="mt-0.5 inline-flex max-w-[230px] items-center gap-1 truncate text-[11px] font-semibold text-teal-700 hover:underline dark:text-teal-400 cursor-pointer"
+                title={`Works at ${caretakerProfile.workplace_name}`}
+              >
+                <Briefcase className="h-3 w-3 shrink-0" />
+                <span className="truncate">
+                  {caretakerProfile.role === 'nurse' ? 'Nurse' : 'Caretaker'} •{' '}
+                  {caretakerProfile.workplace_name}
+                </span>
+              </button>
+            )}
           </div>
 
           <p className="truncate text-center text-sm font-semibold text-slate-800 sm:text-base dark:text-slate-100">

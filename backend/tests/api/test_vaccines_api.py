@@ -25,11 +25,11 @@ async def test_list_vaccines_search_filter_and_sort(client: AsyncClient):
     token = await _register_and_get_token(client)
     headers = {"Authorization": f"Bearer {token}"}
 
-    # Full catalog includes UIP & MoHFW vaccines and filter metadata.
+    # Full catalog includes UIP & MoHFW / IAP vaccines and filter metadata.
     full_resp = await client.get("/api/v1/vaccines", headers=headers)
     assert full_resp.status_code == 200
     full_data = full_resp.json()["data"]
-    assert full_data["total"] >= 15
+    assert full_data["total"] >= 30
     assert "Newborn (At Birth)" in full_data["filters"]["age_groups"]
     assert "Tuberculosis (TB)" in full_data["filters"]["diseases"]
 
@@ -48,8 +48,9 @@ async def test_list_vaccines_search_filter_and_sort(client: AsyncClient):
     )
     assert filter_resp.status_code == 200
     filtered_items = filter_resp.json()["data"]["items"]
-    assert len(filtered_items) == 1
-    assert filtered_items[0]["short_name"] == "Td"
+    short_names = [item["short_name"] for item in filtered_items]
+    assert "Td" in short_names
+    assert "Tdap" in short_names
 
     # Sort by name descending.
     sort_resp = await client.get(

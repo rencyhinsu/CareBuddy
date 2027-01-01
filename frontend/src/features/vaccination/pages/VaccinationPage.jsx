@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowUpDown, Filter, RotateCcw, Search, Syringe, X } from 'lucide-react';
+import { ArrowUpDown, Filter, RotateCcw, Syringe } from 'lucide-react';
 
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
+import { ExpandableSearch } from '../../../components/ui/ExpandableSearch';
 import { getApiErrorMessage } from '../../../utils/errors';
 import { listVaccines } from '../api/vaccineApi';
 import { VaccineCard } from '../components/VaccineCard';
@@ -83,30 +84,34 @@ export function VaccinationPage() {
 
       {/* Top Search + Filter & Sort Controls */}
       <Card className="space-y-4 p-4 sm:p-5">
-        {/* Search Input at Top */}
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="search"
-            aria-label="Search vaccines"
-            placeholder="Search vaccines by name, disease (e.g. Polio, TB, HPV), or age..."
+        {/* Compact Status & Expandable Search Row */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span>
+              Showing{' '}
+              <strong className="text-slate-800 dark:text-slate-100">{vaccines.length}</strong> of{' '}
+              {data?.total_catalog ?? vaccines.length} vaccines
+            </span>
+
+            {hasActiveFilters && (
+              <Button type="button" variant="ghost" size="sm" onClick={handleResetFilters}>
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset Filters
+              </Button>
+            )}
+          </div>
+
+          <ExpandableSearch
             value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            className="block w-full min-h-11 rounded-xl border border-slate-300 bg-white pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            onChange={setSearchInput}
+            onClear={() => {
+              setSearchInput('');
+              setDebouncedSearch('');
+            }}
+            placeholder="Search vaccines by name, disease, or age..."
+            ariaLabel="Search vaccines"
+            expandedWidthClass="w-full sm:w-80"
           />
-          {searchInput && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchInput('');
-                setDebouncedSearch('');
-              }}
-              aria-label="Clear search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 cursor-pointer"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
         </div>
 
         {/* Filters & Sorting */}
@@ -201,21 +206,6 @@ export function VaccinationPage() {
               ))}
             </select>
           </div>
-        </div>
-
-        {/* Status Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-          <span>
-            Showing <strong className="text-slate-800 dark:text-slate-100">{vaccines.length}</strong>{' '}
-            of {data?.total_catalog ?? vaccines.length} vaccines
-          </span>
-
-          {hasActiveFilters && (
-            <Button type="button" variant="ghost" size="sm" onClick={handleResetFilters}>
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset Filters
-            </Button>
-          )}
         </div>
       </Card>
 
